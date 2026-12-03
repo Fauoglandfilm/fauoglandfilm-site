@@ -11,7 +11,7 @@ export const metadata = buildMetadata({
 export default function ContactPage() {
   return (
     <main>
-      <ContactLeadSection />
+      <ContactLeadSection heading="h1" />
     </main>
   );
 }

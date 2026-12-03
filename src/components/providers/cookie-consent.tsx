@@ -6,6 +6,7 @@ import {
   useContext,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -39,19 +40,16 @@ type CookieConsentContextValue = {
 
 const CookieConsentContext = createContext<CookieConsentContextValue | null>(null);
 
-function getInitialConsent() {
-  if (typeof document === "undefined") {
-    return null;
-  }
-
-  return parseCookieConsent(readCookieValue(COOKIE_CONSENT_COOKIE_NAME));
-}
+const subscribeToInitialCookie = () => () => {};
+const readStoredConsent = () => readCookieValue(COOKIE_CONSENT_COOKIE_NAME);
+const noStoredConsent = () => null;
 
 export function CookieConsentProvider({ children }: { children: ReactNode }) {
-  const [consent, setConsent] = useState<CookieConsentRecord | null>(getInitialConsent);
+  const storedValue = useSyncExternalStore(subscribeToInitialCookie, readStoredConsent, noStoredConsent);
+  const [savedConsent, setConsent] = useState<CookieConsentRecord | null>(null);
+  const consent = useMemo(() => savedConsent ?? parseCookieConsent(storedValue), [savedConsent, storedValue]);
   const [draftPreferences, setDraftPreferences] = useState<CookieConsentPreferences>(
-    () =>
-      getInitialConsent() ?? DEFAULT_COOKIE_PREFERENCES,
+    DEFAULT_COOKIE_PREFERENCES,
   );
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
 

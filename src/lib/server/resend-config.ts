@@ -29,7 +29,3 @@ export function getResendConfig(): ResendConfig {
     toEmail,
   };
 }
-
-export function hasResendServerConfig() {
-  return Boolean(getResendConfig().apiKey);
-}

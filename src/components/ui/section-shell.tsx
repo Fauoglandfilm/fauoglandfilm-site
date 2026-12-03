@@ -6,6 +6,7 @@ type SectionShellProps = {
   id?: string;
   eyebrow?: string;
   title: string;
+  heading?: "h1" | "h2";
   description?: string;
   action?: ReactNode;
   align?: "left" | "center";
@@ -20,6 +21,7 @@ export function SectionShell({
   id,
   eyebrow,
   title,
+  heading: Heading = "h2",
   description,
   action,
   align = "left",
@@ -49,9 +51,9 @@ export function SectionShell({
                 {eyebrow}
               </span>
             ) : null}
-            <h2 className="section-title max-w-4xl text-[color:var(--foreground)]">
+            <Heading className="section-title max-w-4xl text-[color:var(--foreground)]">
               {title}
-            </h2>
+            </Heading>
             {description ? (
               <p className="body-lead max-w-2xl text-[var(--muted-2)]">
                 {description}

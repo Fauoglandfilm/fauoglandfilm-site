@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHmac, randomBytes } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
@@ -9,6 +10,7 @@ const CONTACT_RATE_LIMIT_WINDOW = "10 s";
 const CONTACT_RATE_LIMIT_PREFIX = "contact";
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const CONTACT_TURNSTILE_ACTION = "contact";
+const localRateLimitKey = randomBytes(32);
 
 type ContactRateLimitResult = {
   success: boolean;
@@ -86,7 +88,6 @@ function getContactRatelimit() {
     redis,
     limiter: Ratelimit.slidingWindow(CONTACT_RATE_LIMIT_MAX, CONTACT_RATE_LIMIT_WINDOW),
     prefix: CONTACT_RATE_LIMIT_PREFIX,
-    analytics: true,
   });
 
   return globalState.__contactRatelimit;
@@ -148,7 +149,9 @@ export function getClientIp(request: Request) {
 }
 
 export async function limitContactRequest(request: Request): Promise<ContactRateLimitResult> {
-  const key = `${CONTACT_RATE_LIMIT_PREFIX}:${getClientIp(request)}`;
+  const key = createHmac("sha256", getEnv("UPSTASH_REDIS_REST_TOKEN") ?? localRateLimitKey)
+    .update(`${CONTACT_RATE_LIMIT_PREFIX}:${getClientIp(request)}`)
+    .digest("hex");
   const ratelimit = getContactRatelimit();
 
   if (!ratelimit) {

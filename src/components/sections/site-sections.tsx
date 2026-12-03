@@ -759,9 +759,11 @@ export function TeamSection({
 }
 
 export function ContactLeadSection({
+  heading,
 }: {
   faqs?: FaqItem[];
   compact?: boolean;
+  heading?: "h1" | "h2";
 }) {
   const { language } = useSitePreferences();
   const copy = uiCopy.siteSections[language];
@@ -770,6 +772,7 @@ export function ContactLeadSection({
     <SectionShell
       eyebrow={copy.contactEyebrow}
       title={copy.contactTitle}
+      heading={heading}
       description={copy.contactDescription}
     >
       <div className="contact-section-grid grid gap-4 xl:grid-cols-[0.88fr_1.12fr] xl:gap-5">
