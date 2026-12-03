@@ -1,11 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useSitePreferences } from "@/components/providers/site-preferences";
 import { Button } from "@/components/ui/button";
 import { TurnstileWidget } from "@/components/ui/turnstile-widget";
-import { normalizeContactFormPayload, type ContactFormPayload } from "@/lib/contact-form";
+import {
+  contactErrors,
+  normalizeContactFormPayload,
+  type ContactError,
+  type ContactFormPayload,
+  type ContactResponse,
+} from "@/lib/contact-form";
 import { uiCopy } from "@/data/ui-copy";
 
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
@@ -22,66 +28,68 @@ const initialState: ContactFormPayload = {
 export function ContactForm() {
   const [formState, setFormState] = useState<ContactFormPayload>(initialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [didSubmitSuccessfully, setDidSubmitSuccessfully] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<"queued" | "unconfirmed" | null>(null);
+  const [submitError, setSubmitError] = useState<ContactError | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const submission = useRef<{ body: string; id: string } | null>(null);
+  const inFlight = useRef(false);
   const { language } = useSitePreferences();
   const copy = uiCopy.form[language];
-  const genericSubmitError =
-    language === "no" ? "Kunne ikke sende. Prøv igjen." : "Could not send. Please try again.";
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (inFlight.current) return;
+    if (turnstileSiteKey && !turnstileToken) {
+      setSubmitError("bot_check");
+      return;
+    }
+    inFlight.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
-    setDidSubmitSuccessfully(false);
+    setConfirmation(null);
 
     try {
-      if (turnstileSiteKey && !turnstileToken) {
-        throw new Error(copy.botCheckMessage);
-      }
-
       const payload = normalizeContactFormPayload({
         ...formState,
         turnstileToken: turnstileToken ?? "",
       });
+      // Keep the same key on a retry of the same content, even with a new bot token.
+      const body = JSON.stringify({ ...payload, turnstileToken: "" });
+      if (submission.current?.body !== body) {
+        submission.current = { body, id: crypto.randomUUID() };
+      }
 
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Accept-Language": language === "en" ? "en" : "nb",
+          "Idempotency-Key": submission.current.id,
         },
         body: JSON.stringify(payload),
       });
 
-      const result = (await response.json().catch(() => null)) as
-        | { ok?: boolean; message?: string }
-        | null;
+      const result = (await response.json().catch(() => null)) as ContactResponse | null;
 
-      if (!response.ok || !result?.ok) {
-        if (result?.message) {
-          throw new Error(result.message);
-        }
-
-        throw new Error(genericSubmitError);
+      if (!response.ok || !result?.ok || !["queued", "unconfirmed"].includes(result.confirmation)) {
+        setSubmitError(
+          result?.ok === false && Object.hasOwn(contactErrors, result.code) ? result.code : "unconfirmed",
+        );
+        return;
       }
 
-      setDidSubmitSuccessfully(true);
+      setConfirmation(result.confirmation);
+      submission.current = null;
       setFormState(initialState);
-      setTurnstileToken(null);
-      setTurnstileResetKey((current) => current + 1);
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : genericSubmitError,
-      );
+    } catch {
+      setSubmitError("unconfirmed");
+    } finally {
       if (turnstileSiteKey) {
         setTurnstileToken(null);
         setTurnstileResetKey((current) => current + 1);
       }
-    } finally {
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };
@@ -114,6 +122,7 @@ export function ContactForm() {
             autoComplete="name"
             minLength={2}
             maxLength={120}
+            readOnly={isSubmitting}
             value={formState.name}
             onChange={(event) =>
               setFormState((current) => ({ ...current, name: event.target.value }))
@@ -128,6 +137,7 @@ export function ContactForm() {
             name="company"
             autoComplete="organization"
             maxLength={160}
+            readOnly={isSubmitting}
             value={formState.company}
             onChange={(event) =>
               setFormState((current) => ({ ...current, company: event.target.value }))
@@ -146,6 +156,7 @@ export function ContactForm() {
             autoComplete="email"
             inputMode="email"
             maxLength={160}
+            readOnly={isSubmitting}
             value={formState.email}
             onChange={(event) =>
               setFormState((current) => ({ ...current, email: event.target.value }))
@@ -164,6 +175,7 @@ export function ContactForm() {
           rows={5}
           minLength={12}
           maxLength={4000}
+          readOnly={isSubmitting}
           value={formState.message}
           onChange={(event) =>
             setFormState((current) => ({ ...current, message: event.target.value }))
@@ -186,12 +198,13 @@ export function ContactForm() {
 
       <div className="contact-form-actions flex flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="contact-form-feedback space-y-2">
-          {didSubmitSuccessfully ? (
+          {confirmation ? (
             <div
               role="status"
               className="contact-form-status rounded-[1rem] border border-[var(--accent)]/24 bg-[var(--accent)]/10 px-4 py-3 text-sm leading-6 text-[color:var(--foreground)]"
             >
               <p className="font-semibold text-[color:var(--foreground)]">{copy.successMessage}</p>
+              {confirmation === "unconfirmed" ? <p>{copy.confirmationUnconfirmed}</p> : null}
             </div>
           ) : null}
           {submitError ? (
@@ -199,12 +212,13 @@ export function ContactForm() {
               role="alert"
               className="contact-form-status rounded-[1rem] border border-[color:var(--line-strong)] bg-[color:var(--surface)] px-4 py-3 text-sm leading-6 text-[color:var(--foreground)]"
             >
-              {submitError}
+              {contactErrors[submitError][language]}
             </div>
           ) : null}
         </div>
         <Button
           type="submit"
+          disabled={isSubmitting}
           fullWidth
           className="contact-form-submit sm:w-auto [--button-bg-current:#171717] [--button-border-current:rgba(17,17,17,0.16)] [--button-text-current:#f7f3ea] hover:[--button-bg-current:#202020] hover:[--button-border-current:rgba(17,17,17,0.22)] active:[--button-bg-current:#111111] active:[--button-border-current:rgba(17,17,17,0.24)] [html[data-theme='dark']_&]:[--button-bg-current:#f2eadb] [html[data-theme='dark']_&]:[--button-border-current:rgba(255,255,255,0.14)] [html[data-theme='dark']_&]:[--button-text-current:#111111] [html[data-theme='dark']_&]:hover:[--button-bg-current:#fff6e7]"
         >

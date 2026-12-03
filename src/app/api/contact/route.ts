@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
-import { contactFormSchema, isContactFormSpam } from "@/lib/contact-form";
-import { getResend } from "@/lib/resend";
+import {
+  contactErrors,
+  contactFormSchema,
+  isContactFormSpam,
+  type ContactError,
+  type ContactResponse,
+} from "@/lib/contact-form";
+import { sendContactEmail } from "@/lib/resend";
 import {
   buildConfirmationEmail,
   buildNotificationEmail,
@@ -12,14 +18,14 @@ import {
   limitContactRequest,
   verifyContactTurnstileToken,
 } from "@/lib/server/contact-protection";
-import { getResendConfig, hasResendServerConfig } from "@/lib/server/resend-config";
+import { getResendConfig } from "@/lib/server/resend-config";
 
 const JSON_MIME_TYPE = "application/json";
 const ALLOW_HEADER = "POST, OPTIONS";
 const MAX_CONTACT_REQUEST_BYTES = 24_000;
 
 function jsonResponse(
-  body: { ok: boolean; message?: string; delivery?: "logged" },
+  body: ContactResponse,
   status = 200,
   headers?: HeadersInit,
 ) {
@@ -55,8 +61,12 @@ export function OPTIONS() {
 }
 
 export async function POST(request: Request) {
+  const language = /^en\b/i.test(request.headers.get("accept-language") ?? "") ? "en" : "no";
+  const failure = (code: ContactError, status: number, headers?: HeadersInit) =>
+    jsonResponse({ ok: false, code, message: contactErrors[code][language] }, status, headers);
+
   if (!hasJsonContentType(request)) {
-    return jsonResponse({ ok: false, message: "Ugyldig innholdstype." }, 415);
+    return failure("unsupported", 415);
   }
 
   const rateLimit = await limitContactRequest(request);
@@ -64,22 +74,13 @@ export async function POST(request: Request) {
   if (!rateLimit.success) {
     const retryAfterSeconds = Math.max(1, Math.ceil((rateLimit.reset - Date.now()) / 1000));
 
-    return jsonResponse(
-      {
-        ok: false,
-        message: "For mange forespørsler. Vent litt og prøv igjen.",
-      },
-      429,
-      {
-        "Retry-After": String(retryAfterSeconds),
-      },
-    );
+    return failure("rate_limited", 429, { "Retry-After": String(retryAfterSeconds) });
   }
 
   const contentLength = getContentLength(request);
 
   if (contentLength !== null && contentLength > MAX_CONTACT_REQUEST_BYTES) {
-    return jsonResponse({ ok: false, message: "Forespørselen er for stor." }, 413);
+    return failure("too_large", 413);
   }
 
   try {
@@ -87,114 +88,50 @@ export async function POST(request: Request) {
     const payload = contactFormSchema.parse(json);
 
     if (isContactFormSpam(payload)) {
-      return jsonResponse({ ok: true });
+      return failure("invalid", 400);
     }
 
     const ipAddress = getClientIp(request);
     const turnstile = await verifyContactTurnstileToken(payload.turnstileToken, ipAddress);
 
     if (!turnstile.success) {
-      console.warn("[contact] bot protection rejected request", {
-        reason: turnstile.reason,
-        details: turnstile.details,
-      });
-
-      return jsonResponse(
-        {
-          ok: false,
-          message: "Bekreft at du ikke er en robot og prøv igjen.",
-        },
-        400,
-      );
+      return failure("bot_check", 400);
     }
 
-    const notificationEmail = buildNotificationEmail(payload);
-    const confirmationEmail = buildConfirmationEmail(payload);
-
-    if (!hasResendServerConfig()) {
-      console.warn("[contact] resend unavailable, storing submission in logs", {
-        hasCompany: payload.company.length > 0,
-        messageLength: payload.message.length,
-      });
-
-      return jsonResponse({ ok: true, delivery: "logged" });
+    const { apiKey, fromEmail: from, toEmail: to } = getResendConfig();
+    if (!apiKey) {
+      console.warn("[contact] delivery unavailable");
+      return failure("unavailable", 503);
     }
 
-    const resend = getResend();
-    const { fromEmail: from, toEmail: to } = getResendConfig();
-
-    try {
-      await resend.emails.send({
-        from,
-        to: [to],
-        replyTo: payload.email,
-        subject: notificationEmail.subject,
-        html: notificationEmail.html,
-        text: notificationEmail.text,
-      });
-    } catch (error) {
-      console.error("[contact] notification delivery failed; falling back to logs", error);
-      console.warn("[contact] submission stored in logs after delivery failure", {
-        hasCompany: payload.company.length > 0,
-        messageLength: payload.message.length,
-      });
-
-      return jsonResponse({ ok: true, delivery: "logged" });
+    const submissionId = z.uuid().safeParse(request.headers.get("idempotency-key")).data;
+    const notificationAccepted = await sendContactEmail(apiKey, {
+      from,
+      to: [to],
+      reply_to: payload.email,
+      ...buildNotificationEmail(payload),
+    }, submissionId ? `contact-notification/${submissionId}` : undefined);
+    if (!notificationAccepted) {
+      console.error("[contact] notification acceptance unconfirmed");
+      return failure("unconfirmed", 502);
     }
 
-    try {
-      await resend.emails.send({
-        from,
-        to: [payload.email],
-        replyTo: to,
-        subject: confirmationEmail.subject,
-        html: confirmationEmail.html,
-        text: confirmationEmail.text,
-      });
-    } catch (error) {
-      console.error("[contact] confirmation delivery failed", error);
+    const confirmationAccepted = await sendContactEmail(apiKey, {
+      from,
+      to: [payload.email],
+      reply_to: to,
+      ...buildConfirmationEmail(payload),
+    }, submissionId ? `contact-confirmation/${submissionId}` : undefined);
+    if (!confirmationAccepted) {
+      console.warn("[contact] customer confirmation unconfirmed");
     }
-
-    return jsonResponse({ ok: true });
+    return jsonResponse({ ok: true, confirmation: confirmationAccepted ? "queued" : "unconfirmed" });
   } catch (error) {
-    if (error instanceof ZodError) {
-      console.warn(
-        "[contact] validation failed",
-        error.issues.map((issue) => ({
-          code: issue.code,
-          path: issue.path.join("."),
-        })),
-      );
-
-      return jsonResponse(
-        {
-          ok: false,
-          message: "Sjekk feltene og prøv igjen.",
-        },
-        400,
-      );
+    if (error instanceof ZodError || error instanceof SyntaxError) {
+      return failure("invalid", 400);
     }
 
-    if (error instanceof SyntaxError) {
-      return jsonResponse(
-        {
-          ok: false,
-          message: "Ugyldig forespørsel.",
-        },
-        400,
-      );
-    }
-
-    console.error("[contact] submit failed", {
-      name: error instanceof Error ? error.name : "UnknownError",
-    });
-
-    return jsonResponse(
-      {
-        ok: false,
-        message: "Kunne ikke sende henvendelsen akkurat nå.",
-      },
-      502,
-    );
+    console.error("[contact] submit failed");
+    return failure("unconfirmed", 502);
   }
 }

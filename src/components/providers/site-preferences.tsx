@@ -8,6 +8,7 @@ import {
   useLayoutEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -29,6 +30,9 @@ type SitePreferencesContextValue = {
 const LANGUAGE_STORAGE_KEY = "fauoglandfilm-language";
 const THEME_STORAGE_KEY = "fauoglandfilm-theme";
 const SitePreferencesContext = createContext<SitePreferencesContextValue | null>(null);
+const subscribeToHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 
 function applyThemeToDocument(theme: ThemeMode) {
   if (typeof document === "undefined") {
@@ -109,19 +113,24 @@ function getInitialTheme(): ThemeMode {
 }
 
 export function SitePreferencesProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<LanguageCode>(getInitialLanguage);
-  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientHydrated, serverHydrated);
+  const [chosenLanguage, setLanguageState] = useState<LanguageCode>();
+  const [chosenTheme, setThemeState] = useState<ThemeMode>();
+  const language = chosenLanguage ?? (hydrated ? getInitialLanguage() : "no");
+  const theme = chosenTheme ?? (hydrated ? getInitialTheme() : "light");
 
   useLayoutEffect(() => {
+    if (!hydrated) return;
     applyThemeToDocument(theme);
     applyLanguageToDocument(language);
-  }, [language, theme]);
+  }, [hydrated, language, theme]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     } catch {}
-  }, [language]);
+  }, [hydrated, language]);
 
   useEffect(() => {
     if (typeof window === "undefined") {

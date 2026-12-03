@@ -13,7 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/priser",
     "/kontakt",
     "/faq",
-    "/landingsside-mal",
     "/team/tommy-garland",
     "/team/gard-ruben-fauske",
   ];

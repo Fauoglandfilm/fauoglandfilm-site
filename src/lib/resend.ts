@@ -1,19 +1,36 @@
-import { Resend } from "resend";
+import "server-only";
 
-import { getResendConfig } from "@/lib/server/resend-config";
+type ContactEmail = {
+  from: string;
+  to: string[];
+  reply_to: string;
+  subject: string;
+  html: string;
+  text: string;
+};
 
-let resendInstance: Resend | null = null;
-
-export function getResend() {
-  if (!resendInstance) {
-    const config = getResendConfig();
-
-    if (!config.apiKey) {
-      throw new Error("Missing required server configuration: RESEND_API_KEY");
+export async function sendContactEmail(apiKey: string, email: ContactEmail, idempotencyKey?: string) {
+  // Provider error payloads can contain recipient information. Keep them out of application logs.
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      },
+      body: JSON.stringify(email),
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+      redirect: "error",
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      return false;
     }
-
-    resendInstance = new Resend(config.apiKey);
+    const data = (await response.json()) as { id?: unknown } | null;
+    return typeof data?.id === "string" && data.id.trim().length > 0;
+  } catch {
+    return false;
   }
-
-  return resendInstance;
 }

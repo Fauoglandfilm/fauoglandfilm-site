@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { ArticlesEmptyState } from "@/components/pages/articles-empty-state";
 import { PageHero } from "@/components/sections/site-sections";
 import { getArticles } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Artikler | Fau&Land Film",
+  title: "Artikler",
   description:
     "Fagstoff, innsikt og prosjektfortellinger fra Fau&Land Film om reklamefilm, produksjon og innholdsarbeid.",
   path: "/artikler",
@@ -21,8 +22,8 @@ export default async function ArticlesPage() {
         eyebrow={{ no: "Artikler", en: "Articles" }}
         title={{ no: "Innsikt, arbeid og faglige notater.", en: "Insights, work and production notes." }}
         description={{
-          no: "Artikler og prosjektfortellinger fra Fau&Land Film, publisert med samme premium uttrykk som resten av siden.",
-          en: "Articles and project notes from Fau&Land Film, published with the same premium tone as the rest of the site.",
+          no: "Fagstoff og prosjektfortellinger fra Fau&Land Film.",
+          en: "Production insights and project stories from Fau&Land Film.",
         }}
         visualKey="portfolio"
       />
@@ -64,11 +65,7 @@ export default async function ArticlesPage() {
               ))}
             </div>
           ) : (
-            <div className="card-surface rounded-[1.8rem] p-6">
-              <p className="body-copy text-[var(--muted-2)]">
-                Ingen artikler er publisert ennå. Når Sanity er koblet opp med innhold, vil de vises her automatisk.
-              </p>
-            </div>
+            <ArticlesEmptyState />
           )}
         </div>
       </section>
