@@ -528,7 +528,7 @@ export const tommyPortfolioPage = {
         internalLink("Åpne case", "Open case", "/case/ville-gleder"),
       ],
       poster: poster(
-        "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+        "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
         "Still fra Ville Gleder",
         "Still from Ville Gleder",
         "cover",
@@ -554,7 +554,7 @@ export const tommyPortfolioPage = {
         internalLink("Åpne case", "Open case", "/case/foreningen-norden"),
       ],
       poster: poster(
-        "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.avif",
+        "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.webp",
         "Still fra Foreningen Norden",
         "Still from Foreningen Norden",
         "cover",
@@ -580,7 +580,7 @@ export const tommyPortfolioPage = {
         internalLink("Åpne case", "Open case", "/case/nei-til-atomvapen"),
       ],
       poster: poster(
-        "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.avif",
+        "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.webp",
         "Still fra kampanje for Nei til Atomvåpen",
         "Still from campaign film for No to Nuclear Weapons",
         "cover",

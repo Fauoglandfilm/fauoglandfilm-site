@@ -127,8 +127,8 @@ export const siteVisuals = {
     sourceUrl: "https://unsplash.com/photos/p4484NzaEII",
   },
   introShowcase: {
-    filename: "portfolio-ville-gleder-wilderness-poster.avif",
-    src: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+    filename: "portfolio-ville-gleder-wilderness-poster.webp",
+    src: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
     alt: {
       no: "Cinematic still fra Ville Gleder-produksjon",
       en: "Cinematic still from the Ville Gleder production",
@@ -144,8 +144,8 @@ export const siteVisuals = {
     ...internalAssetMeta,
   },
   commercialCampaign: {
-    filename: "portfolio-atomvapen-campaign-still.avif",
-    src: "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.avif",
+    filename: "portfolio-atomvapen-campaign-still.webp",
+    src: "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.webp",
     alt: {
       no: "Still fra kampanjefilm for Nei til Atomvåpen",
       en: "Still from the campaign film for No to Nuclear Weapons",
@@ -161,8 +161,8 @@ export const siteVisuals = {
     ...internalAssetMeta,
   },
   companyStory: {
-    filename: "portfolio-foreningen-norden-film-still.avif",
-    src: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.avif",
+    filename: "portfolio-foreningen-norden-film-still.webp",
+    src: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.webp",
     alt: {
       no: "Still fra nettsidefilm for Foreningen Norden",
       en: "Still from website film for Foreningen Norden",
@@ -178,8 +178,8 @@ export const siteVisuals = {
     ...internalAssetMeta,
   },
   socialCutdown: {
-    filename: "portfolio-inhouse-social-ad-poster.avif",
-    src: "/assets/portfolio/inhouse/posters/liten-bedrift-poster.avif",
+    filename: "portfolio-inhouse-social-ad-poster.webp",
+    src: "/assets/portfolio/inhouse/posters/liten-bedrift-poster.webp",
     alt: {
       no: "Still fra in-house SoMe-reklame",
       en: "Still from the in-house social ad",
@@ -229,8 +229,8 @@ export const siteVisuals = {
     ...internalAssetMeta,
   },
   eventCoverage: {
-    filename: "portfolio-event-youngstorget-poster.avif",
-    src: "/assets/portfolio/nei-til-atomvapen/posters/internasjonal-arbeiderdag-poster.avif",
+    filename: "portfolio-event-youngstorget-poster.webp",
+    src: "/assets/portfolio/nei-til-atomvapen/posters/internasjonal-arbeiderdag-poster.webp",
     alt: {
       no: "Still fra eventdekning på Youngstorget",
       en: "Still from event coverage at Youngstorget",
@@ -263,8 +263,8 @@ export const siteVisuals = {
     ...internalAssetMeta,
   },
   documentaryPoster: {
-    filename: "portfolio-midnatts-vuggesang-poster.avif",
-    src: "/assets/portfolio/midnatts-vuggesang/posters/en-midnatts-vuggesang-poster.avif",
+    filename: "portfolio-midnatts-vuggesang-poster.webp",
+    src: "/assets/portfolio/midnatts-vuggesang/posters/en-midnatts-vuggesang-poster.webp",
     alt: {
       no: "Still fra En Midnatts Vuggesang",
       en: "Still from En Midnatts Vuggesang",
