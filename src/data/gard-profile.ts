@@ -443,7 +443,7 @@ const projectGroups: GardProjectGroup[] = [
           no: "Et samlet samarbeid der Gard har formet informasjonsfilm, konferansefilm, 1. mai-dekning og taleopptak til bruk i verving, dokumentasjon og kampanje.",
           en: "A collected collaboration where Gard shaped information film, conference work, Workers' Day coverage and speech recordings for recruitment, documentation and campaign use.",
         },
-        image: "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.avif",
+        image: "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.webp",
         imageAlt: {
           no: "Still fra Nei til Atomvåpen",
           en: "Still from No to Nuclear Weapons",
@@ -474,7 +474,7 @@ const projectGroups: GardProjectGroup[] = [
           no: "Et samlet Foreningen Norden-spor med nettsidefilm, animasjon, debattopptak og raske teaserleveranser for publisering.",
           en: "A collected Nordic Association track with website film, animation, debate capture and fast teaser deliveries for publishing.",
         },
-        image: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.avif",
+        image: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.webp",
         imageAlt: {
           no: "Still fra Foreningen Norden-produksjon",
           en: "Still from a Nordic Association production",
@@ -502,7 +502,7 @@ const projectGroups: GardProjectGroup[] = [
           no: "Et foredragskonsept oversatt til tydelige promofilmer med natur, personlighet og en klarere kommersiell vinkel rundt booking.",
           en: "A speaking concept translated into promo films with landscape, personality and a clearer commercial angle around bookings.",
         },
-        image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+        image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
         imageAlt: {
           no: "Mattis Thørud og Jan Monsen ved vannet under opptak for Ville Gleder",
           en: "Mattis Thorud and Jan Monsen by the lake during the Ville Gleder production",
@@ -737,7 +737,7 @@ const projectGroups: GardProjectGroup[] = [
           no: "Drama om Li-hua, en alenemor i Oslo som kjemper for å få endene til å møtes, der Gard bidro med trygg produksjonsflyt rundt et nært fortellende univers.",
           en: "A drama about Li-hua, a single mother in Oslo fighting to make ends meet, where Gard helped keep production flow steady around an intimate story world.",
         },
-        image: "/assets/portfolio/midnatts-vuggesang/posters/en-midnatts-vuggesang-poster.avif",
+        image: "/assets/portfolio/midnatts-vuggesang/posters/en-midnatts-vuggesang-poster.webp",
         imageAlt: {
           no: "Poster for En Midnatts Vuggesang",
           en: "Poster for A Midnight Lullaby",
@@ -834,7 +834,7 @@ const projectGroups: GardProjectGroup[] = [
           no: "En musikkvideo der Gard hadde produsentansvar og innspillingsledelse i et leken familieunivers.",
           en: "A music video where Gard handled producing and 1st AD work in a playful family-friendly world.",
         },
-        image: "/assets/portfolio/kommer-hjem/posters/kommer-hjem-poster.avif",
+        image: "/assets/portfolio/kommer-hjem/posters/kommer-hjem-poster.webp",
         imageAlt: {
           no: "Still fra Kommer Hjem",
           en: "Still from Kommer Hjem",

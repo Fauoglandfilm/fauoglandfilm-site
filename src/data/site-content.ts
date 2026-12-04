@@ -968,7 +968,7 @@ export const caseStudies: CaseStudy[] = [
       { no: "Foredrag", en: "Talks" },
       { no: "Sosiale medier", en: "Social media" },
     ],
-    image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+    image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
     imageAlt: {
       no: "Mattis Thørud og Jan Monsen ved vannet under opptak for Ville Gleder",
       en: "Mattis Thorud and Jan Monsen by the lake during the Ville Gleder production",
@@ -976,7 +976,7 @@ export const caseStudies: CaseStudy[] = [
     video: {
       videoType: "direct",
       src: "/assets/portfolio/ville-gleder/videos/ville-gleder-villmarksforedrag-web.mp4",
-      poster: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+      poster: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
       label: {
         no: "Ville Gleder - Villmarksforedrag",
         en: "Ville Gleder - wilderness talks",
@@ -989,7 +989,7 @@ export const caseStudies: CaseStudy[] = [
           no: "Villmarksforedrag",
           en: "Wilderness talks",
         },
-        image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+        image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
         imageAlt: {
           no: "Mattis Thørud og Jan Monsen ved vannet under opptak for Ville Gleder",
           en: "Mattis Thorud and Jan Monsen by the lake during the Ville Gleder production",
@@ -997,7 +997,7 @@ export const caseStudies: CaseStudy[] = [
         video: {
           videoType: "direct",
           src: "/assets/portfolio/ville-gleder/videos/ville-gleder-villmarksforedrag-web.mp4",
-          poster: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+          poster: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
           label: {
             no: "Ville Gleder - Villmarksforedrag",
             en: "Ville Gleder - wilderness talks",
@@ -1071,7 +1071,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     video: {
       videoType: "request",
-      poster: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.avif",
+      poster: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.webp",
       label: {
         no: "Foreningen Norden - nettsideinnhold",
         en: "Foreningen Norden website content",
@@ -1870,7 +1870,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
       no: "Bli med i kampen mot atomvåpen",
       en: "Join the fight against nuclear weapons",
     }),
-    image: "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.avif",
+    image: "/assets/portfolio/nei-til-atomvapen/posters/bli-med-i-kampen-poster.webp",
     imageAlt: {
       no: "Still fra kampanjefilm for Nei til Atomvåpen",
       en: "Still from campaign film for No to Nuclear Weapons",
@@ -1899,14 +1899,14 @@ const portfolioProjectsBase: PortfolioProject[] = [
     },
     detailHref: "/case/foreningen-norden",
     ctaLabel: viewCaseCta,
-    image: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.avif",
+    image: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.webp",
     imageAlt: {
       no: "Still fra Foreningen Norden - nettsideinnhold",
       en: "Still from Foreningen Norden website content",
     },
     video: {
       videoType: "request",
-      poster: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.avif",
+      poster: "/assets/portfolio/foreningen-norden/posters/foreningen-norden-nettsideinnhold-poster.webp",
       label: {
         no: "Foreningen Norden - nettsideinnhold",
         en: "Foreningen Norden website content",
@@ -1939,7 +1939,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
       en: "A narrative video that captures a journey many people can recognise.",
     },
     ctaLabel: openFilmCta,
-    image: "/assets/portfolio/kommer-hjem/posters/kommer-hjem-poster.avif",
+    image: "/assets/portfolio/kommer-hjem/posters/kommer-hjem-poster.webp",
     imageAlt: {
       no: "Still fra Kommer Hjem",
       en: "Still from Kommer Hjem",
@@ -2091,7 +2091,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
     },
     detailHref: "/case/nei-til-atomvapen-arbeiderdagen",
     ctaLabel: viewCaseCta,
-    image: "/assets/portfolio/nei-til-atomvapen/posters/internasjonal-arbeiderdag-poster.avif",
+    image: "/assets/portfolio/nei-til-atomvapen/posters/internasjonal-arbeiderdag-poster.webp",
     imageAlt: {
       no: "Still fra Internasjonal arbeiderdag for Nei til Atomvåpen",
       en: "Still from International Workers' Day for No to Nuclear Weapons",
@@ -2211,7 +2211,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
       en: "Co-produced with Snowfall Cinema and nominated at the Norwegian Short Film Festival in Grimstad.",
     },
     ctaLabel: viewReferenceCta,
-    image: "/assets/portfolio/midnatts-vuggesang/posters/en-midnatts-vuggesang-poster.avif",
+    image: "/assets/portfolio/midnatts-vuggesang/posters/en-midnatts-vuggesang-poster.webp",
     imageAlt: {
       no: "Still fra En Midnatts Vuggesang",
       en: "Still from En Midnatts Vuggesang",
@@ -2437,7 +2437,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
     },
     detailHref: "/case/ville-gleder",
     ctaLabel: viewCaseCta,
-    image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+    image: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
     imageAlt: {
       no: "Mattis Thørud og Jan Monsen ved vannet under opptak for Ville Gleder",
       en: "Mattis Thorud and Jan Monsen by the lake during the Ville Gleder production",
@@ -2445,7 +2445,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
     video: {
       videoType: "direct",
       src: "/assets/portfolio/ville-gleder/videos/ville-gleder-villmarksforedrag-web.mp4",
-      poster: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.avif",
+      poster: "/assets/portfolio/ville-gleder/stills/villmarksforedrag-photo.webp",
       label: {
         no: "Ville Gleder - Villmarksforedrag",
         en: "Ville Gleder wilderness talks",
@@ -2512,7 +2512,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
       en: "An in-house example of how we like commercial messages delivered: clear, quick and simple.",
     },
     ctaLabel: viewReferenceCta,
-    image: "/assets/portfolio/inhouse/posters/liten-bedrift-poster.avif",
+    image: "/assets/portfolio/inhouse/posters/liten-bedrift-poster.webp",
     imageAlt: {
       no: "Still fra in-house promoen Liten bedrift",
       en: "Still from the in-house promo Small business",
@@ -2524,7 +2524,7 @@ const portfolioProjectsBase: PortfolioProject[] = [
         no: "In-house promo: Liten bedrift",
         en: "In-house promo: Small business",
       },
-      "/assets/portfolio/inhouse/posters/liten-bedrift-poster.avif",
+      "/assets/portfolio/inhouse/posters/liten-bedrift-poster.webp",
     ),
     palette: "from-[#1d181a] via-[#5a232d] to-[#b14f54]",
   },
