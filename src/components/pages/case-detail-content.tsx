@@ -230,6 +230,11 @@ export function CaseDetailContent({
                   </div>
                 </div>
               )}
+              {caseStudy.video?.videoType === "request" && !caseStudy.externalVideo ? (
+                <p className="px-4 py-3 text-center text-sm text-[var(--muted-2)]">
+                  {resolveLocalizedValue(caseStudy.video.availabilityNote, language)}
+                </p>
+              ) : null}
             </article>
           ) : null}
 

@@ -16,6 +16,7 @@ import {
   segmentedControlShellClassName,
 } from "@/components/ui/button-styles";
 import { OverlayCloseButton } from "@/components/ui/overlay-close-button";
+import { useModalDialog } from "@/components/ui/use-modal-dialog";
 import {
   portfolioGroups,
   portfolioPageContent,
@@ -238,20 +239,12 @@ export function PortfolioPageContent({
 
     const previousOverflow = document.body.style.overflow;
     const previousHtmlOverflow = document.documentElement.style.overflow;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setActiveProject(null);
-      }
-    };
-
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.documentElement.style.overflow = previousHtmlOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [activeProject]);
 
@@ -478,8 +471,11 @@ function PortfolioProjectCard({
   const formatLabel = resolveLocalizedValue(project.format, language);
   const groupTitle = group ? resolveLocalizedValue(group.title, language) : null;
   const detailLabel = language === "no" ? "Åpne prosjekt" : "Open project";
+  const hasPlayableMedia = Boolean(getPortfolioDirectVideo(project) || project.externalVideo);
   const detailHint =
-    language === "no" ? "Se video, beskrivelser og leveranser" : "View video, description and deliverables";
+    language === "no"
+      ? hasPlayableMedia ? "Se video, beskrivelser og leveranser" : "Se bilder, beskrivelser og leveranser"
+      : hasPlayableMedia ? "View video, description and deliverables" : "View images, description and deliverables";
   const visibleInfoPoints = infoPoints.slice(0, 2);
   const hoverInfoPoints = infoPoints.slice(2, 4);
   const mediaAspectClass = getPortfolioCardAspectClass(index);
@@ -667,10 +663,14 @@ function PortfolioVideoModal({
     { label: language === "no" ? "Ar" : "Year", value: project.year ?? null },
   ].filter((item): item is { label: string; value: string } => Boolean(item.value));
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const dialogRef = useModalDialog();
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const modalLabel = language === "no" ? "Lukk video" : "Close video";
   const modalMedia = resolvePortfolioModalMedia(project);
   const isDirectVideo = modalMedia?.kind === "direct";
+  const availabilityNote = project.video?.videoType === "request"
+    ? resolveLocalizedValue(project.video.availabilityNote, language)
+    : null;
   const infoButtonLabel = language === "no" ? "Prosjektinfo" : "Project info";
   const infoButtonHint = isInfoOpen
     ? language === "no"
@@ -695,21 +695,23 @@ function PortfolioVideoModal({
   }, [isDirectVideo, project.slug]);
 
   return (
-    <div
-      className="fixed inset-0 z-[80] flex h-[100dvh] max-h-[100dvh] items-start justify-center overflow-hidden overscroll-y-none bg-[#040507]/72 p-0 backdrop-blur-md sm:p-5 lg:items-center lg:p-8"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden overscroll-y-none border-0 bg-[#040507]/72 p-0 backdrop-blur-md backdrop:bg-transparent sm:p-5 lg:p-8"
       aria-label={title}
-      onClick={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       style={{
         paddingTop: "env(safe-area-inset-top)",
         paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
-      <div
-        className="relative flex h-full min-h-0 max-h-full w-full items-stretch justify-center overflow-hidden bg-transparent lg:items-center"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="relative flex h-full min-h-0 max-h-full w-full items-stretch justify-center overflow-hidden bg-transparent lg:items-center">
         <button
           type="button"
           onClick={(event) => {
@@ -737,6 +739,7 @@ function PortfolioVideoModal({
         </button>
 
         <OverlayCloseButton
+          data-dialog-initial-focus
           onClick={onClose}
           label={modalLabel}
           side="right"
@@ -751,10 +754,10 @@ function PortfolioVideoModal({
               : "pointer-events-none translate-y-4 opacity-0 sm:-translate-x-3 sm:translate-y-0",
           )}
           onClick={(event) => event.stopPropagation()}
-          aria-hidden={!isInfoOpen}
+          inert={!isInfoOpen}
         >
           <div
-            className="portfolio-modal-scroll pointer-events-auto absolute inset-0 h-full max-h-full overflow-y-auto px-4 py-4 pr-3.5 sm:px-4 sm:py-4 sm:pr-3"
+            className="portfolio-modal-scroll absolute inset-0 h-full max-h-full overflow-y-auto px-4 py-4 pr-3.5 sm:px-4 sm:py-4 sm:pr-3"
             style={{
               paddingBottom: "calc(1rem + env(safe-area-inset-bottom))",
             }}
@@ -920,8 +923,8 @@ function PortfolioVideoModal({
             />
           ) : modalMedia?.kind === "external" ? (
             !externalMediaEnabled ? (
-              <div className="relative aspect-video h-auto w-full max-w-[min(100%,78rem)] overflow-hidden bg-[#05070b] sm:max-h-[calc(100svh-6rem)] sm:rounded-[1.4rem]">
-                <ExternalMediaConsentPlaceholder sourceUrl={modalMedia.sourceUrl} />
+              <div className="relative grid max-h-[calc(100dvh-5rem)] w-full max-w-[min(100%,78rem)] place-items-center overflow-y-auto overscroll-contain bg-[#05070b] sm:aspect-video sm:max-h-[calc(100dvh-6rem)] sm:rounded-[1.4rem]">
+                <ExternalMediaConsentPlaceholder sourceUrl={modalMedia.sourceUrl} inline />
               </div>
             ) : modalMedia.provider === "instagram" ? (
               <div className="flex max-h-[calc(100svh-7rem)] w-full justify-center overflow-hidden px-3 sm:max-h-[calc(100svh-8rem)] sm:px-0">
@@ -931,42 +934,60 @@ function PortfolioVideoModal({
                 />
               </div>
             ) : (
-              <div className="relative aspect-video h-auto w-full max-w-[min(100%,78rem)] overflow-hidden bg-[#05070b] sm:max-h-[calc(100svh-6rem)] sm:rounded-[1.4rem]">
-                <iframe
-                  src={modalMedia.iframeSrc}
-                  title={title}
-                  className="absolute inset-0 h-full w-full"
-                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
+              <div className="flex w-full max-w-[78rem] flex-col items-center gap-2">
+                <div className="relative aspect-video w-full overflow-hidden bg-[#05070b] sm:max-h-[calc(100svh-7rem)] sm:rounded-[1.4rem]">
+                  <iframe
+                    src={modalMedia.iframeSrc}
+                    title={title}
+                    className="absolute inset-0 h-full w-full"
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+                {modalMedia.provider === "tiktok" ? (
+                  <a
+                    href={modalMedia.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-black/72 px-4 text-sm font-semibold text-white hover:bg-black"
+                  >
+                    {language === "no" ? "Åpne på TikTok" : "Open on TikTok"}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : null}
               </div>
             )
           ) : project.image ? (
-            <div
-              className={cn(
-                "relative w-full max-w-[min(100%,42rem)] overflow-hidden bg-[#05070b] sm:rounded-[1.4rem]",
-                project.mediaFit === "contain" ? "aspect-[4/5]" : "aspect-video",
-              )}
-            >
-              <Image
-                src={project.image}
-                alt={project.imageAlt ? resolveLocalizedValue(project.imageAlt, language) : title}
-                fill
-                priority
-                sizes="(min-width: 1280px) 62vw, (min-width: 1024px) 58vw, 100vw"
+            <figure className="w-full max-w-[42rem]">
+              <div
                 className={cn(
-                  "object-cover",
-                  project.mediaFit === "contain" && "object-contain p-4 sm:p-6",
+                  "relative w-full overflow-hidden bg-[#05070b] sm:rounded-[1.4rem]",
+                  project.mediaFit === "contain" ? "aspect-[4/5]" : "aspect-video",
                 )}
-              />
-            </div>
+              >
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt ? resolveLocalizedValue(project.imageAlt, language) : title}
+                  fill
+                  priority
+                  sizes="(min-width: 1280px) 62vw, (min-width: 1024px) 58vw, 100vw"
+                  className={cn(
+                    "object-cover",
+                    project.mediaFit === "contain" && "object-contain p-4 sm:p-6",
+                  )}
+                />
+              </div>
+              {availabilityNote ? (
+                <figcaption className="mt-2 px-4 text-center text-sm text-white">{availabilityNote}</figcaption>
+              ) : null}
+            </figure>
           ) : (
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.14),transparent_24%),linear-gradient(135deg,rgba(120,164,255,0.18),rgba(10,12,18,0.94))]" />
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
