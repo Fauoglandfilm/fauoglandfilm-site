@@ -20,6 +20,20 @@ export const DEFAULT_COOKIE_PREFERENCES: CookieConsentPreferences = {
   marketing: false,
 };
 
+export function shouldReloadForConsentChange(
+  previous: CookieConsentPreferences | null,
+  next: CookieConsentPreferences,
+) {
+  // Playing an embed does not require a new page. Keep reload on revocation
+  // so any already-loaded third-party scripts leave the document.
+  return Boolean(
+    previous &&
+      (previous.analytics !== next.analytics ||
+        previous.marketing !== next.marketing ||
+        (previous.externalMedia && !next.externalMedia)),
+  );
+}
+
 const OPTIONAL_COOKIE_PREFIXES = [
   "_ga",
   "_gid",

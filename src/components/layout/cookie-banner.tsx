@@ -6,6 +6,7 @@ import { isKulturarenaPath } from "@/lib/kulturarena/policy";
 
 import { useCookieConsent } from "@/components/providers/cookie-consent";
 import { useSitePreferences } from "@/components/providers/site-preferences";
+import { useModalDialog } from "@/components/ui/use-modal-dialog";
 
 const copy = {
   no: {
@@ -125,6 +126,7 @@ export function CookieBanner() {
     savePreferences,
     setDraftPreferences,
   } = useCookieConsent();
+  const preferencesDialog = useModalDialog(isPreferencesOpen && !isKulturarenaPath(pathname));
   const activeCopy = copy[language];
   const handleOpenPreferences = () => {
     openPreferences();
@@ -198,17 +200,22 @@ export function CookieBanner() {
       )}
 
       {isPreferencesOpen ? (
-        <div
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-[rgba(10,12,16,0.48)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-6 backdrop-blur-sm sm:items-center sm:px-5"
-          onClick={closePreferences}
+        <dialog
+          ref={preferencesDialog}
+          aria-label={activeCopy.modalTitle}
+          className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-[rgba(10,12,16,0.48)] backdrop:backdrop-blur-sm"
+          onCancel={(event) => {
+            event.preventDefault();
+            closePreferences();
+          }}
         >
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeCopy.modalTitle}
-            className="w-full max-w-[42rem] rounded-[1.9rem] border border-[color:var(--line)] bg-[color:var(--background)] p-5 shadow-[0_28px_80px_rgba(12,14,18,0.24)] sm:p-6"
-            onClick={(event) => event.stopPropagation()}
+            className="flex h-full items-end justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-6 sm:items-center sm:px-5"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closePreferences();
+            }}
           >
+            <div className="max-h-full w-full max-w-[42rem] overflow-y-auto overscroll-contain rounded-[1.9rem] border border-[color:var(--line)] bg-[color:var(--background)] p-5 shadow-[0_28px_80px_rgba(12,14,18,0.24)] sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[1.15rem] font-semibold tracking-[-0.03em] text-[color:var(--foreground)]">
@@ -220,6 +227,7 @@ export function CookieBanner() {
               </div>
               <button
                 type="button"
+                data-dialog-initial-focus
                 onClick={closePreferences}
                 className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-[color:var(--line)] px-3 py-2 text-[0.82rem] font-semibold text-[color:var(--foreground)]/76 transition hover:text-[color:var(--foreground)]"
               >
@@ -293,8 +301,9 @@ export function CookieBanner() {
                 {activeCopy.save}
               </button>
             </div>
+            </div>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </>
   );

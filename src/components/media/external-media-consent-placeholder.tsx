@@ -2,6 +2,7 @@
 
 import { useCookieConsent } from "@/components/providers/cookie-consent";
 import { useSitePreferences } from "@/components/providers/site-preferences";
+import { cn } from "@/lib/utils";
 
 const copy = {
   no: {
@@ -22,15 +23,17 @@ const copy = {
 
 export function ExternalMediaConsentPlaceholder({
   sourceUrl,
+  inline = false,
 }: {
   sourceUrl?: string;
+  inline?: boolean;
 }) {
   const { language } = useSitePreferences();
   const { openPreferences } = useCookieConsent();
   const activeCopy = copy[language];
 
   return (
-    <div className="absolute inset-0 z-[2] flex items-center justify-center p-4 sm:p-6">
+    <div className={cn("flex items-center justify-center p-4 sm:p-6", !inline && "absolute inset-0 z-[2]")}>
       <div className="max-w-[26rem] rounded-[1.35rem] border border-white/14 bg-[rgba(8,10,14,0.72)] px-4 py-4 text-center text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:px-5">
         <p className="text-[1rem] font-semibold tracking-[-0.03em]">
           {activeCopy.title}

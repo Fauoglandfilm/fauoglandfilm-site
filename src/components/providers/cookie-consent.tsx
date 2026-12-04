@@ -17,6 +17,7 @@ import {
   DEFAULT_COOKIE_PREFERENCES,
   parseCookieConsent,
   readCookieValue,
+  shouldReloadForConsentChange,
   COOKIE_CONSENT_COOKIE_NAME,
   type CookieConsentPreferences,
   type CookieConsentRecord,
@@ -56,12 +57,6 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
   const persistConsent = useCallback(
     (preferences: CookieConsentPreferences) => {
       const nextConsent = createCookieConsentRecord(preferences);
-      const hadPreviousChoice = Boolean(consent);
-      const hasChanged =
-        consent?.analytics !== nextConsent.analytics ||
-        consent?.externalMedia !== nextConsent.externalMedia ||
-        consent?.marketing !== nextConsent.marketing;
-
       document.cookie = buildCookieConsentString(nextConsent);
 
       if (!nextConsent.analytics || !nextConsent.marketing) {
@@ -71,7 +66,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
       setConsent(nextConsent);
       setIsPreferencesOpen(false);
 
-      if (hadPreviousChoice && hasChanged) {
+      if (shouldReloadForConsentChange(consent, nextConsent)) {
         window.setTimeout(() => {
           window.location.reload();
         }, 50);
